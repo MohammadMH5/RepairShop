@@ -1,0 +1,206 @@
+﻿@page
+@model RepairShop.Web.Pages.Repairs.IndexModel
+@using RepairShop.Domain.Enums
+@{
+    ViewData["Title"] = "تعمیرات";
+}
+
+<div class="page-title">
+    <i class="bi bi-wrench-adjustable"></i>
+    تعمیرات
+    <a asp-page="Create" class="btn btn-primary ms-auto">
+        <i class="bi bi-plus-circle"></i>
+        تعمیر جدید
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i>
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i>
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card">
+    <!-- ═══════ فیلترها ═══════ -->
+    <form method="get" class="search-bar-multi">
+        <div class="search-inputs">
+            <div class="search-field">
+                <label>جست‌وجو (نام مشتری، شماره، دستگاه، برند)</label>
+                <div class="input-icon-wrap">
+                    <i class="bi bi-search"></i>
+                    <input type="text" name="search" class="form-control"
+                           placeholder="جست‌وجو..." value="@Model.Search" />
+                </div>
+            </div>
+
+            <div class="search-field">
+                <label>وضعیت</label>
+                <select name="status" class="form-control">
+                    <option value="">همه وضعیت‌ها</option>
+                    @foreach (RepairStatus status in Enum.GetValues<RepairStatus>())
+                    {
+                        var statusText = status switch
+                        {
+                            RepairStatus.Received => "دریافت شده",
+                            RepairStatus.InProgress => "در حال تعمیر",
+                            RepairStatus.Completed => "تکمیل شده",
+                            RepairStatus.Delivered => "تحویل شده",
+                            _ => status.ToString()
+                        };
+                        <option value="@((int)status)" selected="@(Model.Status == status)">
+                            @statusText
+                        </option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="search-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-funnel"></i>
+                اعمال فیلتر
+            </button>
+            @if (!string.IsNullOrEmpty(Model.Search) || Model.Status.HasValue)
+            {
+                <a asp-page="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-lg"></i>
+                    پاک کردن
+                </a>
+            }
+        </div>
+    </form>
+
+    @if (Model.Repairs.Items.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            @if (!string.IsNullOrEmpty(Model.Search) || Model.Status.HasValue)
+            {
+                <p>تعمیری با این فیلتر پیدا نشد</p>
+            }
+            else
+            {
+                <p>هنوز تعمیری ثبت نشده است</p>
+                <a asp-page="Create" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i>
+                    ثبت اولین تعمیر
+                </a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>مشتری</th>
+                        <th>دستگاه</th>
+                        <th>وضعیت</th>
+                        <th>تاریخ دریافت</th>
+                        <th>هزینه کل</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Repairs.Items)
+                    {
+                        <tr>
+                            <td>@r.Id</td>
+                            <td>
+                                <div>@r.CustomerName</div>
+                                <small class="text-muted">@r.CustomerPhone</small>
+                            </td>
+                            <td>@r.DeviceType - @r.Brand</td>
+                            <td><span class="badge @GetStatusClass(r.Status)">@r.StatusText</span></td>
+                            <td>@r.ReceivedDate.ToString("yyyy/MM/dd")</td>
+                            <td><strong>@r.TotalCost.ToString("N0")</strong></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a asp-page="Details" asp-route-id="@r.Id"
+                                       class="btn btn-sm btn-outline-info" title="جزئیات">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-page="Edit" asp-route-id="@r.Id"
+                                       class="btn btn-sm btn-outline-primary" title="ویرایش">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@r.Id"
+                                          class="inline-form"
+                                          onsubmit="return confirm('آیا از حذف این تعمیر مطمئن هستید؟');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Repairs.TotalPages > 1)
+        {
+            <nav class="pagination-wrapper">
+                <ul class="pagination">
+                    <li class="page-item @(!Model.Repairs.HasPrevious ? "disabled" : "")">
+                        <a class="page-link" asp-page="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-status="@((int?)Model.Status)"
+                           asp-route-pageNumber="@(Model.PageNumber - 1)">قبلی</a>
+                    </li>
+                    @for (int i = 1; i <= Model.Repairs.TotalPages; i++)
+                    {
+                        if (i == 1 || i == Model.Repairs.TotalPages || Math.Abs(i - Model.PageNumber) <= 2)
+                        {
+                            <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                                <a class="page-link" asp-page="Index"
+                                   asp-route-search="@Model.Search"
+                                   asp-route-status="@((int?)Model.Status)"
+                                   asp-route-pageNumber="@i">@i</a>
+                            </li>
+                        }
+                        else if (i == Model.PageNumber - 3 || i == Model.PageNumber + 3)
+                        {
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        }
+                    }
+                    <li class="page-item @(!Model.Repairs.HasNext ? "disabled" : "")">
+                        <a class="page-link" asp-page="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-status="@((int?)Model.Status)"
+                           asp-route-pageNumber="@(Model.PageNumber + 1)">بعدی</a>
+                    </li>
+                </ul>
+                <div class="pagination-info">
+                    نمایش @Model.Repairs.Items.Count از @Model.Repairs.TotalCount مورد
+                </div>
+            </nav>
+        }
+    }
+</div>
+
+@functions {
+    private string GetStatusClass(RepairStatus status) => status switch
+    {
+        RepairStatus.Received => "badge-received",
+        RepairStatus.InProgress => "badge-progress",
+        RepairStatus.Completed => "badge-completed",
+        RepairStatus.Delivered => "badge-delivered",
+        _ => ""
+    };
+}

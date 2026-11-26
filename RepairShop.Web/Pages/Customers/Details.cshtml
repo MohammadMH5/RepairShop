@@ -1,0 +1,124 @@
+﻿@page "{id:int}"
+@model RepairShop.Web.Pages.Customers.DetailsModel
+@{
+    ViewData["Title"] = $"جزئیات مشتری - {Model.Customer.FullName}";
+}
+
+<div class="page-title">
+    <a asp-page="Index" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-right"></i>
+    </a>
+    <i class="bi bi-person-circle"></i>
+    @Model.Customer.FullName
+</div>
+
+<!-- ═══════ اطلاعات مشتری ═══════ -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="bi bi-info-circle"></i>
+            اطلاعات مشتری
+        </h2>
+        <a asp-page="Edit" asp-route-id="@Model.Customer.Id" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-pencil"></i>
+            ویرایش
+        </a>
+    </div>
+
+    <div class="details-grid">
+        <div class="details-item">
+            <span class="details-label">نام و نام خانوادگی:</span>
+            <span class="details-value">@Model.Customer.FullName</span>
+        </div>
+        <div class="details-item">
+            <span class="details-label">شماره تماس:</span>
+            <span class="details-value">
+                <a href="tel:@Model.Customer.PhoneNumber">@Model.Customer.PhoneNumber</a>
+            </span>
+        </div>
+        <div class="details-item">
+            <span class="details-label">تاریخ ثبت:</span>
+            <span class="details-value">@Model.Customer.CreatedAt.ToString("yyyy/MM/dd")</span>
+        </div>
+        <div class="details-item">
+            <span class="details-label">تعداد تعمیرات:</span>
+            <span class="details-value">
+                <span class="badge bg-info">@Model.Customer.RepairsCount</span>
+            </span>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Customer.Address))
+    {
+        <div class="details-block">
+            <span class="details-label">آدرس:</span>
+            <p class="details-value">@Model.Customer.Address</p>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Customer.Notes))
+    {
+        <div class="details-block">
+            <span class="details-label">یادداشت:</span>
+            <p class="details-value">@Model.Customer.Notes</p>
+        </div>
+    }
+</div>
+
+<!-- ═══════ سوابق تعمیرات ═══════ -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="bi bi-clock-history"></i>
+            سوابق تعمیرات
+        </h2>
+        <a asp-page="/Repairs/Create" asp-route-customerId="@Model.Customer.Id"
+           class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-circle"></i>
+            ثبت تعمیر جدید
+        </a>
+    </div>
+
+    @if (Model.CustomerRepairs.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <p>این مشتری هنوز تعمیری ندارد</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>دستگاه</th>
+                        <th>وضعیت</th>
+                        <th>تاریخ دریافت</th>
+                        <th>هزینه کل</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.CustomerRepairs)
+                    {
+                        <tr>
+                            <td>@r.Id</td>
+                            <td>@r.DeviceType - @r.Brand</td>
+                            <td><span class="badge @r.StatusClass">@r.StatusText</span></td>
+                            <td>@r.ReceivedDate.ToString("yyyy/MM/dd")</td>
+                            <td>@r.TotalCost.ToString("N0")</td>
+                            <td>
+                                <a asp-page="/Repairs/Details" asp-route-id="@r.Id"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

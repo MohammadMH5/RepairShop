@@ -1,0 +1,184 @@
+﻿@page
+@model RepairShop.Web.Pages.Backup.IndexModel
+@{
+    ViewData["Title"] = "پشتیبان‌گیری";
+}
+
+<div class="page-title">
+    <i class="bi bi-database"></i>
+    پشتیبان‌گیری
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i>
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i>
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- ═══════════ هشدار امنیتی ═══════════ -->
+<div class="backup-warning">
+    <i class="bi bi-shield-exclamation"></i>
+    <div>
+        <strong>توجه:</strong>
+        پشتیبان‌گیری شامل تمام اطلاعات مشتریان و تعمیرات است.
+        فایل‌های بکاپ را در جای امن نگهداری کنید.
+    </div>
+</div>
+
+<!-- ═══════════ دکمه ایجاد ═══════════ -->
+<div class="backup-actions-top">
+    <form method="post" asp-page-handler="Create">
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-cloud-arrow-down"></i>
+            ایجاد بکاپ جدید
+        </button>
+    </form>
+</div>
+
+<!-- ═══════════ لیست بکاپ‌ها ═══════════ -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="bi bi-archive"></i>
+            فایل‌های بکاپ
+            <span class="badge bg-secondary">@Model.Backups.Count</span>
+        </h2>
+    </div>
+
+    @if (Model.Backups.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <p>هنوز بکاپی ساخته نشده است</p>
+            <form method="post" asp-page-handler="Create">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-cloud-arrow-down"></i>
+                    ساخت اولین بکاپ
+                </button>
+            </form>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>نام فایل</th>
+                        <th>تاریخ ساخت</th>
+                        <th>حجم</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int rowNum = 0;
+                    }
+                    @foreach (var b in Model.Backups)
+                    {
+                        rowNum++;
+                        <tr>
+                            <td>@rowNum</td>
+                            <td>
+                                <i class="bi bi-file-earmark-zip text-primary"></i>
+                                <span class="backup-filename">@b.FileName</span>
+                            </td>
+                            <td>@b.CreatedAt.ToString("yyyy/MM/dd HH:mm")</td>
+                            <td>@b.SizeText</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a asp-page-handler="Download" asp-route-filePath="@b.FilePath"
+                                       class="btn btn-sm btn-outline-info" title="دانلود">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+
+                                    <form method="post" asp-page-handler="Restore"
+                                          asp-route-filePath="@b.FilePath"
+                                          class="inline-form"
+                                          onsubmit="return confirmRestore('@b.FileName');">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning" title="بازیابی">
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                        </button>
+                                    </form>
+
+                                    <form method="post" asp-page-handler="Delete"
+                                          asp-route-filePath="@b.FilePath"
+                                          class="inline-form"
+                                          onsubmit="return confirm('آیا از حذف این فایل بکاپ مطمئن هستید؟');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- ═══════════ راهنما ═══════════ -->
+<div class="card backup-help">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="bi bi-question-circle"></i>
+            راهنما
+        </h2>
+    </div>
+
+    <ul class="help-list">
+        <li>
+            <strong>ایجاد بکاپ:</strong>
+            با کلیک روی «ایجاد بکاپ جدید»، یک کپی کامل از دیتابیس در پوشه Backups ذخیره می‌شود.
+        </li>
+        <li>
+            <strong>بازیابی:</strong>
+            با کلیک روی دکمه بازیابی، <span class="text-danger">تمام اطلاعات فعلی حذف</span> و
+            اطلاعات فایل بکاپ جایگزین می‌شود.
+        </li>
+        <li>
+            <strong>پیشنهاد:</strong>
+            قبل از هر بازیابی، یک بکاپ از وضعیت فعلی بگیرید تا در صورت اشتباه، بتوانید برگردید.
+        </li>
+    </ul>
+</div>
+
+@section Scripts {
+    <script>
+        function confirmRestore(fileName) {
+            const first = confirm(
+                `⚠️ هشدار!\n\n` +
+                `بازیابی از فایل "${fileName}" باعث حذف تمام اطلاعات فعلی می‌شود.\n\n` +
+                `آیا مطمئن هستید؟`
+            );
+
+            if (!first) return false;
+
+            const second = prompt(
+                'برای تأیید نهایی، عبارت "RESTORE" را تایپ کنید:'
+            );
+
+            if (second !== 'RESTORE') {
+                alert('بازیابی لغو شد.');
+                return false;
+            }
+
+            return true;
+        }
+    </script>
+}

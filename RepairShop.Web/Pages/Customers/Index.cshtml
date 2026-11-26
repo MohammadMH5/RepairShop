@@ -1,0 +1,283 @@
+﻿@page
+@model RepairShop.Web.Pages.Customers.IndexModel
+@{
+    ViewData["Title"] = "مشتریان";
+}
+
+<div class="page-title">
+    <i class="bi bi-people"></i>
+    مشتریان
+    <a asp-page="Create" class="btn btn-primary ms-auto">
+        <i class="bi bi-person-plus"></i>
+        مشتری جدید
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i>
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i>
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card">
+    <!-- ═══════ نوار جست‌وجو دوگانه ═══════ -->
+    <form method="get" class="search-bar-multi">
+        <div class="search-inputs">
+            <!-- جست‌وجو بر اساس نام -->
+            <div class="search-field autocomplete-wrapper">
+                <label>جست‌وجو بر اساس نام</label>
+                <div class="input-icon-wrap">
+                    <i class="bi bi-person"></i>
+                    <input type="text"
+                           id="nameSearchInput"
+                           name="nameSearch"
+                           class="form-control"
+                           placeholder="حداقل ۳ کاراکتر..."
+                           value="@Model.NameSearch"
+                           autocomplete="off" />
+                </div>
+                <div class="autocomplete-dropdown" id="nameSuggestions"></div>
+            </div>
+
+            <!-- جست‌وجو بر اساس شماره تماس -->
+            <div class="search-field">
+                <label>جست‌وجو بر اساس شماره تماس</label>
+                <div class="input-icon-wrap">
+                    <i class="bi bi-telephone"></i>
+                    <input type="tel"
+                           name="phoneSearch"
+                           class="form-control"
+                           placeholder="مثال: 0912"
+                           value="@Model.PhoneSearch"
+                           autocomplete="off" />
+                </div>
+            </div>
+        </div>
+
+        <div class="search-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i>
+                جست‌وجو
+            </button>
+            @if (!string.IsNullOrEmpty(Model.NameSearch) || !string.IsNullOrEmpty(Model.PhoneSearch))
+            {
+                <a asp-page="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-lg"></i>
+                    پاک کردن
+                </a>
+            }
+        </div>
+    </form>
+
+    @if (Model.Customers.Items.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            @if (!string.IsNullOrEmpty(Model.NameSearch) || !string.IsNullOrEmpty(Model.PhoneSearch))
+            {
+                <p>مشتری‌ای با این جست‌وجو پیدا نشد</p>
+            }
+            else
+            {
+                <p>هنوز مشتری‌ای ثبت نشده است</p>
+                <a asp-page="Create" class="btn btn-primary">
+                    <i class="bi bi-person-plus"></i>
+                    ثبت اولین مشتری
+                </a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>نام و نام خانوادگی</th>
+                        <th>شماره تماس</th>
+                        <th>تعداد تعمیرات</th>
+                        <th>تاریخ ثبت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Customers.Items)
+                    {
+                        <tr>
+                            <td>@c.Id</td>
+                            <td>
+                                <a asp-page="Details" asp-route-id="@c.Id" class="customer-link">
+                                    @c.FullName
+                                </a>
+                            </td>
+                            <td>@c.PhoneNumber</td>
+                            <td><span class="badge bg-info">@c.RepairsCount</span></td>
+                            <td>@c.CreatedAt.ToString("yyyy/MM/dd")</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a asp-page="Details" asp-route-id="@c.Id"
+                                       class="btn btn-sm btn-outline-info" title="جزئیات">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-page="Edit" asp-route-id="@c.Id"
+                                       class="btn btn-sm btn-outline-primary" title="ویرایش">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@c.Id"
+                                          class="inline-form"
+                                          onsubmit="return confirm('آیا از حذف این مشتری مطمئن هستید؟');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- صفحه‌بندی -->
+        @if (Model.Customers.TotalPages > 1)
+        {
+            <nav class="pagination-wrapper">
+                <ul class="pagination">
+                    <li class="page-item @(!Model.Customers.HasPrevious ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-page="Index"
+                           asp-route-nameSearch="@Model.NameSearch"
+                           asp-route-phoneSearch="@Model.PhoneSearch"
+                           asp-route-pageNumber="@(Model.PageNumber - 1)">قبلی</a>
+                    </li>
+
+                    @for (int i = 1; i <= Model.Customers.TotalPages; i++)
+                    {
+                        if (i == 1 || i == Model.Customers.TotalPages ||
+                             Math.Abs(i - Model.PageNumber) <= 2)
+                        {
+                            <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                                <a class="page-link"
+                                   asp-page="Index"
+                                   asp-route-nameSearch="@Model.NameSearch"
+                                   asp-route-phoneSearch="@Model.PhoneSearch"
+                                   asp-route-pageNumber="@i">@i</a>
+                            </li>
+                        }
+                        else if (i == Model.PageNumber - 3 || i == Model.PageNumber + 3)
+                        {
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        }
+                    }
+
+                    <li class="page-item @(!Model.Customers.HasNext ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-page="Index"
+                           asp-route-nameSearch="@Model.NameSearch"
+                           asp-route-phoneSearch="@Model.PhoneSearch"
+                           asp-route-pageNumber="@(Model.PageNumber + 1)">بعدی</a>
+                    </li>
+                </ul>
+                <div class="pagination-info">
+                    نمایش @Model.Customers.Items.Count از @Model.Customers.TotalCount مورد
+                </div>
+            </nav>
+        }
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // ═══════════════ Autocomplete نام ═══════════════
+        (function () {
+            const input = document.getElementById('nameSearchInput');
+            const dropdown = document.getElementById('nameSuggestions');
+            let debounceTimer = null;
+            let lastTerm = '';
+
+            if (!input || !dropdown) return;
+
+            input.addEventListener('input', function () {
+                const term = this.value.trim();
+
+                clearTimeout(debounceTimer);
+
+                // کمتر از ۳ کاراکتر → dropdown خالی
+                if (term.length < 3) {
+                    dropdown.innerHTML = '';
+                    dropdown.style.display = 'none';
+                    lastTerm = '';
+                    return;
+                }
+
+                // اگه همون term قبلی بود، دوباره درخواست نزن
+                if (term === lastTerm) return;
+                lastTerm = term;
+
+                // debounce 300ms
+                debounceTimer = setTimeout(async () => {
+                    try {
+                        const response = await fetch(`/Customers/Suggest?term=${encodeURIComponent(term)}`);
+                        if (!response.ok) return;
+
+                        const names = await response.json();
+
+                        if (!names || names.length === 0) {
+                            dropdown.innerHTML = '<div class="suggestion-empty">موردی یافت نشد</div>';
+                            dropdown.style.display = 'block';
+                            return;
+                        }
+
+                        dropdown.innerHTML = names.map(n =>
+                            `<div class="suggestion-item" data-value="${escapeHtml(n)}">${escapeHtml(n)}</div>`
+                        ).join('');
+                        dropdown.style.display = 'block';
+
+                        // کلیک روی پیشنهاد
+                        dropdown.querySelectorAll('.suggestion-item').forEach(item => {
+                            item.addEventListener('click', function () {
+                                input.value = this.dataset.value;
+                                dropdown.style.display = 'none';
+                            });
+                        });
+                    } catch (err) {
+                        console.error('Autocomplete error:', err);
+                    }
+                }, 300);
+            });
+
+            // بستن dropdown با کلیک بیرون
+            document.addEventListener('click', function (e) {
+                if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.style.display = 'none';
+                }
+            });
+
+            // Escape برای بستن
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    dropdown.style.display = 'none';
+                }
+            });
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        })();
+    </script>
+}

@@ -1,0 +1,221 @@
+﻿@page "{id:int}"
+@model RepairShop.Web.Pages.Repairs.DetailsModel
+@using RepairShop.Domain.Enums
+@{
+    ViewData["Title"] = $"تعمیر #{Model.Repair.Id}";
+}
+
+<div class="page-title">
+    <a asp-page="Index" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-right"></i>
+    </a>
+    <i class="bi bi-wrench-adjustable"></i>
+    تعمیر #@Model.Repair.Id
+    <span class="badge @Model.GetStatusClass(Model.Repair.Status) ms-2">
+        @Model.GetStatusText(Model.Repair.Status)
+    </span>
+    <a asp-page="Edit" asp-route-id="@Model.Repair.Id" class="btn btn-sm btn-outline-primary ms-auto">
+        <i class="bi bi-pencil"></i>
+        ویرایش
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i>
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i>
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- ═══════════ اطلاعات مشتری ═══════════ -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="bi bi-person-circle"></i>
+            مشتری
+        </h2>
+    </div>
+
+    <div class="details-grid">
+        <div class="details-item">
+            <span class="details-label">نام:</span>
+            <span class="details-value">@Model.Repair.CustomerName</span>
+        </div>
+        <div class="details-item">
+            <span class="details-label">شماره تماس:</span>
+            <span class="details-value">
+                <a href="tel:@Model.Repair.CustomerPhone">@Model.Repair.CustomerPhone</a>
+            </span>
+        </div>
+        <div class="details-item">
+            <span class="details-label">تاریخ دریافت:</span>
+            <span class="details-value">@Model.Repair.ReceivedDate.ToString("yyyy/MM/dd HH:mm")</span>
+        </div>
+        @if (Model.Repair.DeliveredDate.HasValue)
+        {
+            <div class="details-item">
+                <span class="details-label">تاریخ تحویل:</span>
+                <span class="details-value">@Model.Repair.DeliveredDate.Value.ToString("yyyy/MM/dd HH:mm")</span>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- ═══════════ اطلاعات دستگاه ═══════════ -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="bi bi-tv"></i>
+            اطلاعات دستگاه
+        </h2>
+    </div>
+
+    <div class="details-grid">
+        <div class="details-item">
+            <span class="details-label">نوع دستگاه:</span>
+            <span class="details-value">@Model.Repair.DeviceType</span>
+        </div>
+        <div class="details-item">
+            <span class="details-label">برند:</span>
+            <span class="details-value">@Model.Repair.Brand</span>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.Repair.Model))
+        {
+            <div class="details-item">
+                <span class="details-label">مدل:</span>
+                <span class="details-value">@Model.Repair.Model</span>
+            </div>
+        }
+    </div>
+
+    <div class="details-block">
+        <span class="details-label">ایراد دستگاه:</span>
+        <p class="details-value">@Model.Repair.ProblemDescription</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Repair.Notes))
+    {
+        <div class="details-block">
+            <span class="details-label">یادداشت:</span>
+            <p class="details-value">@Model.Repair.Notes</p>
+        </div>
+    }
+</div>
+
+<!-- ═══════════ قطعات مصرفی ═══════════ -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="bi bi-gear"></i>
+            قطعات مصرفی
+        </h2>
+    </div>
+
+    @if (Model.Repair.Parts.Count == 0)
+    {
+        <div class="empty-state" style="padding: 20px;">
+            <i class="bi bi-inbox"></i>
+            <p>قطعه‌ای برای این تعمیر ثبت نشده است</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>نام قطعه</th>
+                        <th>تعداد</th>
+                        <th>قیمت واحد</th>
+                        <th>جمع</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int rowNum = 0;
+                    }
+                    @foreach (var p in Model.Repair.Parts)
+                    {
+                        rowNum++;
+                        var total = p.Quantity * p.UnitPrice;
+                        <tr>
+                            <td>@rowNum</td>
+                            <td>@p.PartName</td>
+                            <td>@p.Quantity</td>
+                            <td>@p.UnitPrice.ToString("N0")</td>
+                            <td>@total.ToString("N0")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="4" class="text-end"><strong>جمع قطعات:</strong></td>
+                        <td><strong>@Model.Repair.PartsCost.ToString("N0")</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- ═══════════ هزینه‌ها ═══════════ -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="bi bi-cash-coin"></i>
+            هزینه‌ها
+        </h2>
+    </div>
+
+    <div class="cost-summary">
+        <div class="cost-row">
+            <span>هزینه قطعات:</span>
+            <span>@Model.Repair.PartsCost.ToString("N0") تومان</span>
+        </div>
+        <div class="cost-row">
+            <span>دستمزد:</span>
+            <span>@Model.Repair.LaborCost.ToString("N0") تومان</span>
+        </div>
+        <div class="cost-row cost-total">
+            <span>هزینه کل:</span>
+            <span>@Model.Repair.TotalCost.ToString("N0") تومان</span>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════ تغییر وضعیت ═══════════ -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="bi bi-arrow-repeat"></i>
+            تغییر وضعیت
+        </h2>
+    </div>
+
+    <div class="status-buttons">
+        @foreach (RepairStatus status in Enum.GetValues<RepairStatus>())
+        {
+            if (Model.Repair.Status != status)
+            {
+                <form method="post" asp-page-handler="ChangeStatus" asp-route-id="@Model.Repair.Id" class="inline-form">
+                    <input type="hidden" name="status" value="@((int)status)" />
+                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                        @Model.GetStatusText(status)
+                    </button>
+                </form>
+            }
+        }
+    </div>
+</div>

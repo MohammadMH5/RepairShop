@@ -1,0 +1,161 @@
+﻿@page
+@model RepairShop.Web.Pages.Reports.IndexModel
+@using RepairShop.Domain.Enums
+@{
+    ViewData["Title"] = "گزارش سود";
+}
+
+<div class="page-title">
+    <i class="bi bi-graph-up-arrow"></i>
+    گزارش سود
+</div>
+
+<!-- ═══════════ انتخاب دوره ═══════════ -->
+<div class="period-selector">
+    <a asp-page="Index" asp-route-period="@((int)ReportPeriod.Weekly)"
+       class="period-btn @(Model.Period == ReportPeriod.Weekly ? "active" : "")">
+        <i class="bi bi-calendar-week"></i>
+        هفتگی
+    </a>
+    <a asp-page="Index" asp-route-period="@((int)ReportPeriod.Monthly)"
+       class="period-btn @(Model.Period == ReportPeriod.Monthly ? "active" : "")">
+        <i class="bi bi-calendar-month"></i>
+        ماهانه
+    </a>
+    <a asp-page="Index" asp-route-period="@((int)ReportPeriod.Yearly)"
+       class="period-btn @(Model.Period == ReportPeriod.Yearly ? "active" : "")">
+        <i class="bi bi-calendar"></i>
+        سالانه
+    </a>
+</div>
+
+<!-- ═══════════ بازه گزارش ═══════════ -->
+<div class="report-period-info">
+    <i class="bi bi-info-circle"></i>
+    گزارش @Model.Report.PeriodTitle — از
+    <strong>@Model.Report.FromDateText</strong>
+    تا
+    <strong>@Model.Report.ToDateText</strong>
+</div>
+
+<!-- ═══════════ کارت‌های آمار ═══════════ -->
+<div class="stats-grid">
+    <div class="stat-card stat-green">
+        <div class="stat-icon">
+            <i class="bi bi-cash-stack"></i>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value">@Model.Report.TotalRevenue.ToString("N0")</div>
+            <div class="stat-label">درآمد کل (تومان)</div>
+        </div>
+    </div>
+
+    <div class="stat-card stat-yellow">
+        <div class="stat-icon">
+            <i class="bi bi-gear"></i>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value">@Model.Report.TotalPartsCost.ToString("N0")</div>
+            <div class="stat-label">هزینه قطعات (تومان)</div>
+        </div>
+    </div>
+
+    <div class="stat-card stat-blue">
+        <div class="stat-icon">
+            <i class="bi bi-tools"></i>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value">@Model.Report.TotalLaborCost.ToString("N0")</div>
+            <div class="stat-label">دستمزد (تومان)</div>
+        </div>
+    </div>
+
+    <div class="stat-card stat-purple">
+        <div class="stat-icon">
+            <i class="bi bi-graph-up-arrow"></i>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value">@Model.Report.TotalProfit.ToString("N0")</div>
+            <div class="stat-label">سود خالص (تومان)</div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════ خلاصه تعداد ═══════════ -->
+<div class="report-summary">
+    <div class="summary-item">
+        <i class="bi bi-wrench-adjustable"></i>
+        <span>تعداد تعمیرات:</span>
+        <strong>@Model.Report.RepairsCount</strong>
+    </div>
+    <div class="summary-item">
+        <i class="bi bi-check-circle"></i>
+        <span>تحویل داده شده:</span>
+        <strong>@Model.Report.DeliveredCount</strong>
+    </div>
+    <div class="summary-item">
+        <i class="bi bi-calculator"></i>
+        <span>میانگین درآمد هر تعمیر:</span>
+        <strong>@Model.Report.AverageRevenuePerRepair.ToString("N0")</strong> تومان
+    </div>
+    <div class="summary-item">
+        <i class="bi bi-calculator"></i>
+        <span>میانگین سود هر تعمیر:</span>
+        <strong>@Model.Report.AverageProfitPerRepair.ToString("N0")</strong> تومان
+    </div>
+</div>
+
+<!-- ═══════════ جدول ریز روزانه ═══════════ -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="bi bi-calendar3"></i>
+            ریز روزانه
+        </h2>
+    </div>
+
+    @if (Model.Report.DailyBreakdown.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <p>در این بازه هیچ تعمیری ثبت نشده است</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>تاریخ</th>
+                        <th>تعداد تعمیرات</th>
+                        <th>درآمد</th>
+                        <th>هزینه قطعات</th>
+                        <th>سود خالص</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.Report.DailyBreakdown)
+                    {
+                        <tr>
+                            <td>@d.DateText</td>
+                            <td>@d.RepairsCount</td>
+                            <td>@d.Revenue.ToString("N0")</td>
+                            <td>@d.PartsCost.ToString("N0")</td>
+                            <td class="profit-cell">@d.Profit.ToString("N0")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="total-row">
+                        <td><strong>جمع</strong></td>
+                        <td><strong>@Model.Report.RepairsCount</strong></td>
+                        <td><strong>@Model.Report.TotalRevenue.ToString("N0")</strong></td>
+                        <td><strong>@Model.Report.TotalPartsCost.ToString("N0")</strong></td>
+                        <td><strong>@Model.Report.TotalProfit.ToString("N0")</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+</div>

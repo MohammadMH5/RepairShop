@@ -1,0 +1,62 @@
+﻿@page "{id:int}"
+@model RepairShop.Web.Pages.Customers.EditModel
+@{
+    ViewData["Title"] = "ویرایش مشتری";
+}
+
+<div class="page-title">
+    <a asp-page="Index" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-right"></i>
+    </a>
+    <i class="bi bi-pencil"></i>
+    ویرایش مشتری
+</div>
+
+<div class="card form-card">
+    <form method="post">
+        <input type="hidden" asp-for="Input.Id" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Input.FullName">
+                    نام و نام خانوادگی <span class="required">*</span>
+                </label>
+                <input asp-for="Input.FullName" class="form-control" />
+                <span asp-validation-for="Input.FullName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.PhoneNumber">
+                    شماره تماس <span class="required">*</span>
+                </label>
+                <input asp-for="Input.PhoneNumber" class="form-control" maxlength="11" />
+                <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Input.Address">آدرس</label>
+            <textarea asp-for="Input.Address" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Input.Address" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Input.Notes">یادداشت</label>
+            <textarea asp-for="Input.Notes" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Input.Notes" class="text-danger"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg"></i>
+                ذخیره تغییرات
+            </button>
+            <a asp-page="Index" class="btn btn-outline-secondary">انصراف</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

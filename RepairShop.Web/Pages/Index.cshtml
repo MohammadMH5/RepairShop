@@ -1,0 +1,132 @@
+﻿@page
+@model RepairShop.Web.Pages.IndexModel
+@{
+    ViewData["Title"] = "داشبورد";
+}
+
+<div class="page-title">
+    <i class="bi bi-speedometer2"></i>
+    داشبورد
+</div>
+
+<!-- ═══════════ کارت‌های آمار ═══════════ -->
+<div class="stats-grid">
+    <div class="stat-card stat-blue">
+        <div class="stat-icon">
+            <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value">@Model.TotalCustomers</div>
+            <div class="stat-label">کل مشتریان</div>
+        </div>
+    </div>
+
+    <div class="stat-card stat-green">
+        <div class="stat-icon">
+            <i class="bi bi-calendar-check"></i>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value">@Model.TodayRepairs</div>
+            <div class="stat-label">تعمیرات امروز</div>
+        </div>
+    </div>
+
+    <div class="stat-card stat-yellow">
+        <div class="stat-icon">
+            <i class="bi bi-wrench-adjustable"></i>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value">@Model.InProgressRepairs</div>
+            <div class="stat-label">در دست اقدام</div>
+        </div>
+    </div>
+
+    <div class="stat-card stat-purple">
+        <div class="stat-icon">
+            <i class="bi bi-cash-coin"></i>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value">@Model.TodayRevenue.ToString("N0")</div>
+            <div class="stat-label">درآمد امروز (تومان)</div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════ دکمه‌های سریع ═══════════ -->
+<div class="quick-actions">
+    <a class="quick-action-btn" asp-page="/Customers/Create">
+        <i class="bi bi-person-plus"></i>
+        <span>ثبت مشتری جدید</span>
+    </a>
+    <a class="quick-action-btn" asp-page="/Repairs/Create">
+        <i class="bi bi-plus-circle"></i>
+        <span>ثبت تعمیر جدید</span>
+    </a>
+    <a class="quick-action-btn" asp-page="/Reports/Index">
+        <i class="bi bi-graph-up-arrow"></i>
+        <span>مشاهده گزارش</span>
+    </a>
+</div>
+
+<!-- ═══════════ تعمیرات اخیر ═══════════ -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="bi bi-clock-history"></i>
+            آخرین تعمیرات
+        </h2>
+        <a asp-page="/Repairs/Index" class="btn btn-sm btn-outline-primary">
+            مشاهده همه
+        </a>
+    </div>
+
+    @if (Model.RecentRepairs.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <p>هنوز تعمیری ثبت نشده است</p>
+            <a asp-page="/Repairs/Create" class="btn btn-primary">
+                ثبت اولین تعمیر
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>مشتری</th>
+                        <th>دستگاه</th>
+                        <th>وضعیت</th>
+                        <th>تاریخ</th>
+                        <th>هزینه</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.RecentRepairs)
+                    {
+                        <tr>
+                            <td>@r.Id</td>
+                            <td>@r.CustomerName</td>
+                            <td>@r.DeviceType - @r.Brand</td>
+                            <td>
+                                <span class="badge @r.StatusClass">@r.StatusText</span>
+                            </td>
+                            <td>@r.ReceivedDate.ToString("yyyy/MM/dd")</td>
+                            <td>@r.TotalCost.ToString("N0")</td>
+                            <td>
+                                <a asp-page="/Repairs/Details" asp-route-id="@r.Id"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

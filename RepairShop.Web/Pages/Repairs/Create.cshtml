@@ -1,0 +1,169 @@
+﻿@page
+@model RepairShop.Web.Pages.Repairs.CreateModel
+@using RepairShop.Domain.Enums
+@{
+    ViewData["Title"] = "ثبت تعمیر جدید";
+}
+
+<div class="page-title">
+    <a asp-page="Index" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-right"></i>
+    </a>
+    <i class="bi bi-plus-circle"></i>
+    ثبت تعمیر جدید
+</div>
+
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <!-- ═══════════ اطلاعات اصلی ═══════════ -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="bi bi-info-circle"></i>
+                اطلاعات تعمیر
+            </h2>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Input.CustomerId">مشتری <span class="required">*</span></label>
+                <select asp-for="Input.CustomerId" asp-items="Model.CustomerOptions"
+                        class="form-control">
+                    <option value="">-- انتخاب مشتری --</option>
+                </select>
+                <span asp-validation-for="Input.CustomerId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Status">وضعیت</label>
+                <select asp-for="Input.Status" class="form-control">
+                    <option value="@((int)RepairStatus.Received)">دریافت شده</option>
+                    <option value="@((int)RepairStatus.InProgress)">در حال تعمیر</option>
+                    <option value="@((int)RepairStatus.Completed)">تکمیل شده</option>
+                    <option value="@((int)RepairStatus.Delivered)">تحویل شده</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Input.DeviceType">نوع دستگاه <span class="required">*</span></label>
+                <input asp-for="Input.DeviceType" class="form-control"
+                       placeholder="مثال: تلویزیون، یخچال..." />
+                <span asp-validation-for="Input.DeviceType" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Brand">برند <span class="required">*</span></label>
+                <input asp-for="Input.Brand" class="form-control"
+                       placeholder="مثال: سامسونگ، ال‌جی..." />
+                <span asp-validation-for="Input.Brand" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Model">مدل</label>
+                <input asp-for="Input.Model" class="form-control" placeholder="اختیاری" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Input.ProblemDescription">ایراد دستگاه <span class="required">*</span></label>
+            <textarea asp-for="Input.ProblemDescription" class="form-control" rows="2"
+                      placeholder="شرح ایراد به زبان مشتری..."></textarea>
+            <span asp-validation-for="Input.ProblemDescription" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Input.Notes">یادداشت</label>
+            <textarea asp-for="Input.Notes" class="form-control" rows="2"
+                      placeholder="یادداشت داخلی..."></textarea>
+        </div>
+    </div>
+
+    <!-- ═══════════ قطعات تعویض‌شده ═══════════ -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="bi bi-gear"></i>
+                قطعات تعویض‌شده
+            </h2>
+            <button type="button" class="btn btn-sm btn-success" onclick="addPartRow()">
+                <i class="bi bi-plus-lg"></i>
+                افزودن قطعه
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="parts-table" id="partsTable">
+                <thead>
+                    <tr>
+                        <th style="width: 40%">نام قطعه</th>
+                        <th style="width: 15%">تعداد</th>
+                        <th style="width: 20%">قیمت واحد</th>
+                        <th style="width: 20%">جمع</th>
+                        <th style="width: 5%"></th>
+                    </tr>
+                </thead>
+                <tbody id="partsTableBody">
+                    <!-- ردیف‌ها با JS اضافه می‌شن -->
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end">
+                            <strong>جمع قطعات:</strong>
+                        </td>
+                        <td colspan="2">
+                            <strong id="partsTotalDisplay">0</strong> تومان
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="empty-parts-hint" id="emptyPartsHint">
+            <i class="bi bi-info-circle"></i>
+            هنوز قطعه‌ای اضافه نشده. اگه تعمیر نیاز به قطعه داره، دکمه «افزودن قطعه» رو بزن.
+        </div>
+    </div>
+
+    <!-- ═══════════ هزینه‌ها ═══════════ -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="bi bi-cash-coin"></i>
+                هزینه‌ها
+            </h2>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Input.LaborCost">دستمزد (تومان)</label>
+                <input asp-for="Input.LaborCost" type="number" class="form-control"
+                       min="0" step="1" value="0" id="laborCostInput" />
+                <span asp-validation-for="Input.LaborCost" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>هزینه کل</label>
+                <div class="total-display">
+                    <span id="grandTotalDisplay">0</span> تومان
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ دکمه‌ها ═══════════ -->
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i>
+            ثبت تعمیر
+        </button>
+        <a asp-page="Index" class="btn btn-outline-secondary">انصراف</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/parts-table.js"></script>
+}

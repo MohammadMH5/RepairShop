@@ -1,0 +1,96 @@
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - مدیریت تعمیرات</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+</head>
+<body>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <!-- ═══════════ Header ═══════════ -->
+        <header class="app-header">
+            <div class="header-right">
+                <button class="menu-toggle" type="button" onclick="toggleSidebar()">
+                    <i class="bi bi-list"></i>
+                </button>
+                <a class="brand" asp-page="/Index">
+                    <i class="bi bi-tools"></i>
+                    <span>مدیریت تعمیرات</span>
+                </a>
+            </div>
+
+            <div class="header-left">
+                <span class="user-name">
+                    <i class="bi bi-person-circle"></i>
+                    @User.Identity.Name
+                </span>
+                <a asp-page="/ChangePassword" class="btn-change-password" title="تغییر رمز عبور">
+                    <i class="bi bi-key"></i>
+                    <span>تغییر رمز</span>
+                </a>
+                <form method="post" asp-page="/Logout" class="logout-form">
+                    <button type="submit" class="btn-logout" title="خروج">
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span>خروج</span>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <div class="app-body">
+            <!-- ═══════════ Sidebar ═══════════ -->
+            <aside class="app-sidebar" id="sidebar">
+                <nav>
+                    <a class="nav-item" asp-page="/Index">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>داشبورد</span>
+                    </a>
+                    <a class="nav-item" asp-page="/Customers/Index">
+                        <i class="bi bi-people"></i>
+                        <span>مشتریان</span>
+                    </a>
+                    <a class="nav-item" asp-page="/Repairs/Index">
+                        <i class="bi bi-wrench-adjustable"></i>
+                        <span>تعمیرات</span>
+                    </a>
+                    <a class="nav-item" asp-page="/Reports/Index">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        <span>گزارش سود</span>
+                    </a>
+                    <hr />
+                    <a class="nav-item" asp-page="/Backup/Index">
+                        <i class="bi bi-database"></i>
+                        <span>پشتیبان‌گیری</span>
+                    </a>
+                </nav>
+            </aside>
+
+            <!-- ═══════════ Main Content ═══════════ -->
+            <main class="app-main">
+                @RenderBody()
+            </main>
+        </div>
+    }
+    else
+    {
+        <!-- برای صفحه Login — بدون Header و Sidebar -->
+        @RenderBody()
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar')?.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>
